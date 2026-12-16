@@ -1,0 +1,51 @@
+# PR 자동 라벨: 브랜치 이름 → 유형, 변경 경로 → 도메인
+
+# ── 유형 (브랜치 접두사) ─────────────────────
+feat:
+  - head-branch: ['^feature/']
+fix:
+  - head-branch: ['^fix/', '^hotfix/']
+refactor:
+  - head-branch: ['^refactor/']
+test:
+  - head-branch: ['^test/']
+docs:
+  - head-branch: ['^docs/']
+chore:
+  - head-branch: ['^chore/']
+infra:
+  - head-branch: ['^infra/']
+  - changed-files:
+      - any-glob-to-any-file: ['.github/workflows/**', 'compose.yaml', 'Dockerfile']
+
+# ── 도메인 (변경 경로) ───────────────────────
+'domain:user':
+  - changed-files:
+      - any-glob-to-any-file: ['src/*/java/com/sprint/mopl/user/**']
+'domain:auth':
+  - changed-files:
+      - any-glob-to-any-file: ['src/*/java/com/sprint/mopl/auth/**']
+'domain:content':
+  - changed-files:
+      - any-glob-to-any-file: ['src/*/java/com/sprint/mopl/content/**']
+'domain:review':
+  - changed-files:
+      - any-glob-to-any-file: ['src/*/java/com/sprint/mopl/review/**']
+'domain:playlist':
+  - changed-files:
+      - any-glob-to-any-file: ['src/*/java/com/sprint/mopl/playlist/**']
+'domain:watch':
+  - changed-files:
+      - any-glob-to-any-file: ['src/*/java/com/sprint/mopl/watch/**']
+'domain:follow':
+  - changed-files:
+      - any-glob-to-any-file: ['src/*/java/com/sprint/mopl/follow/**']
+'domain:dm':
+  - changed-files:
+      - any-glob-to-any-file: ['src/*/java/com/sprint/mopl/dm/**']
+'domain:notification':
+  - changed-files:
+      - any-glob-to-any-file: ['src/*/java/com/sprint/mopl/notification/**']
+'domain:common':
+  - changed-files:
+      - any-glob-to-any-file: ['src/*/java/com/sprint/mopl/global/**', 'build.gradle', 'src/*/resources/**']

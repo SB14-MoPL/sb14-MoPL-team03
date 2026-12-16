@@ -1,0 +1,14 @@
+#!/bin/sh
+# 스테이징된 Java 파일이 있으면 포맷 위반만 검사한다. (부분 스테이징을 깨뜨리지 않기 위해 자동 add 하지 않음)
+STAGED=$(git diff --cached --name-only --diff-filter=ACM | grep '\.java$')
+[ -z "$STAGED" ] && exit 0
+
+echo "[pre-commit] spotlessCheck 실행 중..."
+if ! ./gradlew spotlessCheck -q; then
+  echo ""
+  echo "❌ [pre-commit] 코드 포맷 위반이 있습니다."
+  echo "   ./gradlew spotlessApply 실행 후 다시 스테이징해 커밋하세요."
+  echo ""
+  exit 1
+fi
+exit 0

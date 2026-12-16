@@ -1,0 +1,166 @@
+plugins {
+	id 'java'
+	id 'jacoco'
+	id 'org.springframework.boot' version '4.2.0'
+	id 'io.spring.dependency-management' version '1.1.7'
+	id 'com.diffplug.spotless' version '8.12.0'
+}
+
+group = 'com.sprint'
+version = '0.0.1-SNAPSHOT'
+description = 'MoPL - 모두의 플리 (콘텐츠 평점·큐레이션·실시간 같이 보기 플랫폼)'
+
+java {
+	toolchain {
+		languageVersion = JavaLanguageVersion.of(25)
+	}
+}
+
+repositories {
+	mavenCentral()
+}
+
+ext {
+	querydslVersion = '7.8'
+	springdocVersion = '3.3.0'
+	archunitVersion = '1.5.1'
+	jjwtVersion = '0.13.0'
+}
+
+dependencies {
+	// Web · Validation · Security · Realtime (WebSocket/STOMP, SSE는 WebMVC SseEmitter 사용)
+	implementation 'org.springframework.boot:spring-boot-starter-webmvc'
+	implementation 'org.springframework.boot:spring-boot-starter-validation'
+	implementation 'org.springframework.boot:spring-boot-starter-security'
+	implementation 'org.springframework.boot:spring-boot-starter-websocket'
+	implementation 'org.springframework.security:spring-security-messaging'
+	implementation 'org.springframework.boot:spring-boot-starter-mail'
+
+	// JWT
+	implementation "io.jsonwebtoken:jjwt-api:${jjwtVersion}"
+	runtimeOnly "io.jsonwebtoken:jjwt-impl:${jjwtVersion}"
+	runtimeOnly "io.jsonwebtoken:jjwt-jackson:${jjwtVersion}"
+
+	// Persistence: MySQL(JPA) + Redis
+	implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+	implementation 'org.springframework.boot:spring-boot-starter-data-redis'
+	runtimeOnly 'com.mysql:mysql-connector-j'
+
+	// QueryDSL (OpenFeign fork, Hibernate 7 / Jakarta 호환)
+	implementation "io.github.openfeign.querydsl:querydsl-jpa:${querydslVersion}"
+	annotationProcessor "io.github.openfeign.querydsl:querydsl-apt:${querydslVersion}:jpa"
+	annotationProcessor 'jakarta.persistence:jakarta.persistence-api'
+
+	// Batch · Monitoring
+	implementation 'org.springframework.boot:spring-boot-starter-batch-jdbc'
+	implementation 'org.springframework.boot:spring-boot-starter-actuator'
+
+	// API 문서 (Swagger UI)
+	implementation "org.springdoc:springdoc-openapi-starter-webmvc-ui:${springdocVersion}"
+
+	// 로컬 실행 시 compose.yaml 자동 기동 (local 프로파일)
+	developmentOnly 'org.springframework.boot:spring-boot-docker-compose'
+
+	// Lombok · Configuration Processor
+	compileOnly 'org.projectlombok:lombok'
+	annotationProcessor 'org.projectlombok:lombok'
+	annotationProcessor 'org.springframework.boot:spring-boot-configuration-processor'
+
+	// Test
+	testImplementation 'org.springframework.boot:spring-boot-starter-webmvc-test'
+	testImplementation 'org.springframework.boot:spring-boot-starter-security-test'
+	testImplementation 'org.springframework.boot:spring-boot-starter-data-jpa-test'
+	testImplementation 'org.springframework.boot:spring-boot-starter-batch-jdbc-test'
+	testImplementation 'org.springframework.boot:spring-boot-starter-validation-test'
+	testImplementation 'org.springframework.boot:spring-boot-starter-actuator-test'
+	testImplementation "com.tngtech.archunit:archunit-junit5:${archunitVersion}"
+	testImplementation 'org.springframework.boot:spring-boot-testcontainers'
+	testImplementation 'org.testcontainers:testcontainers-junit-jupiter'
+	testImplementation 'org.testcontainers:testcontainers-mysql'
+	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+	testCompileOnly 'org.projectlombok:lombok'
+	testAnnotationProcessor 'org.projectlombok:lombok'
+}
+
+tasks.withType(JavaCompile).configureEach {
+	options.encoding = 'UTF-8'
+}
+
+tasks.named('test') {
+	useJUnitPlatform()
+	finalizedBy 'jacocoTestReport'
+}
+
+// ── 코드 포매터 ─────────────────────────────────────────────
+// ./gradlew spotlessApply 로 자동 정리
+spotless {
+	java {
+		target 'src/**/*.java'
+		palantirJavaFormat('2.103.0')
+		importOrder()
+		removeUnusedImports()
+		trimTrailingWhitespace()
+		endWithNewline()
+	}
+}
+
+// ── Git hooks 자동 설치 ─────────────────────────────────────
+// 빌드할 때마다 core.hooksPath를 .githooks로 맞춰 clone 후 별도 설정 없이 적용한다.
+tasks.register('installGitHooks', Exec) {
+	description = '.githooks 디렉터리를 Git hooks 경로로 등록'
+	onlyIf { file('.git').exists() }
+	commandLine 'git', 'config', 'core.hooksPath', '.githooks'
+}
+
+tasks.named('compileJava') {
+	dependsOn 'installGitHooks'
+}
+
+// ── 테스트 커버리지 (JaCoCo) ─────────────────────────────────
+// 리포트: build/reports/jacoco/test/html/index.html
+def coverageExcludes = [
+	'**/MoplApplication*',
+	'**/global/config/**',
+	'**/*Request*',
+	'**/*Response*',
+	'**/*Dto*',
+	'**/*Summary*',
+]
+
+jacoco {
+	toolVersion = '0.8.16'
+}
+
+jacocoTestReport {
+	dependsOn test
+	reports {
+		xml.required = true
+		html.required = true
+	}
+	classDirectories.setFrom(files(classDirectories.files.collect {
+		fileTree(it) {
+			exclude coverageExcludes
+			// QueryDSL 생성 Q클래스(Q + 대문자 시작)만 제외해 일반 Query* 서비스/리포지터리는 커버리지에 포함한다.
+			exclude { details -> details.file.name ==~ /Q[A-Z].*\.class/ }
+		}
+	}))
+}
+
+// 목표 커버리지 80% (라인 기준). CI에서 `-PenforceCoverage`로 강제한다.
+jacocoTestCoverageVerification {
+	dependsOn jacocoTestReport
+	classDirectories.setFrom(jacocoTestReport.classDirectories)
+	violationRules {
+		rule {
+			limit {
+				counter = 'LINE'
+				value = 'COVEREDRATIO'
+				minimum = 0.80
+			}
+		}
+	}
+}
+
+if (project.hasProperty('enforceCoverage')) {
+	tasks.named('check') { dependsOn jacocoTestCoverageVerification }
+}

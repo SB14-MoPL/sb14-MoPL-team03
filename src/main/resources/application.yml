@@ -1,0 +1,36 @@
+spring:
+  application:
+    name: mopl
+  profiles:
+    default: local
+
+  jpa:
+    open-in-view: false
+    properties:
+      hibernate:
+        default_batch_fetch_size: 100
+
+  batch:
+    job:
+      enabled: false   # 배치는 스케줄러에서 직접 실행
+
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 10MB
+
+server:
+  port: 8080
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health, info, metrics
+
+logging:
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss.SSS} %5level [%X{requestId:-}] [%X{clientIp:-}] [%15.15thread] %-40.40logger{39} : %msg%n"
+
+springdoc:
+  paths-to-match: /api/**
