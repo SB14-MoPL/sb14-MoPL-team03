@@ -2,6 +2,7 @@ package com.sprint.mopl.global.common;
 
 import java.util.List;
 import java.util.UUID;
+import java.util.function.Function;
 
 /** MoPL OpenAPI 커서 페이지네이션 공통 응답. */
 public record CursorPageResponse<T>(
@@ -13,18 +14,23 @@ public record CursorPageResponse<T>(
         String sortBy,
         SortDirection sortDirection) {
 
+    /** {@code limit + 1}개를 조회한 결과를 넘기면 다음 페이지 여부와 커서를 계산한다. */
     public static <T> CursorPageResponse<T> of(
-            List<T> data,
-            String nextCursor,
-            UUID nextIdAfter,
-            boolean hasNext,
+            List<T> fetched,
+            int limit,
             long totalCount,
+            Function<T, String> cursorOf,
+            Function<T, UUID> idOf,
             String sortBy,
             SortDirection sortDirection) {
+        boolean hasNext = fetched.size() > limit;
+        List<T> data = List.copyOf(hasNext ? fetched.subList(0, limit) : fetched);
+        T last = (hasNext && !data.isEmpty()) ? data.get(data.size() - 1) : null;
+
         return new CursorPageResponse<>(
                 data,
-                hasNext ? nextCursor : null,
-                hasNext ? nextIdAfter : null,
+                last == null ? null : cursorOf.apply(last),
+                last == null ? null : idOf.apply(last),
                 hasNext,
                 totalCount,
                 sortBy,

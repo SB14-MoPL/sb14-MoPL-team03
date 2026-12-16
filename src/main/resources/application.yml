@@ -14,6 +14,11 @@ spring:
     job:
       enabled: false   # 배치는 스케줄러에서 직접 실행
 
+  task:
+    scheduling:
+      pool:
+        size: 4 # 기본값 1이면 배치가 도는 동안 다른 예약 작업이 멈춘다
+
   servlet:
     multipart:
       max-file-size: 10MB

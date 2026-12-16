@@ -34,6 +34,7 @@ cp .env.example .env
 
 ## 참고 문서
 
+- 처음 합류했다면: [온보딩 가이드](./docs/ONBOARDING.md)
 - 협업 규칙 및 컨벤션: [CONTRIBUTING.md](./CONTRIBUTING.md)
 - 요구사항 안내서: [모두의 플리 안내](https://codeit.notion.site/2a16fd228e8d8110a676fb33f5a0c221)
 - API 명세: [Swagger UI](https://project.sb.sprint.learn.codeit.kr/sb/mopl/api/swagger-ui.html)

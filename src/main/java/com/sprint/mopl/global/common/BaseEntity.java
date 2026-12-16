@@ -15,7 +15,14 @@ import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.annotation.LastModifiedDate;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
-/** 모든 엔티티의 공통 부모. UUID 식별자와 생성·수정 시각을 자동으로 관리한다. */
+/**
+ * 모든 엔티티의 공통 부모. UUID 식별자와 생성·수정 시각을 자동으로 관리한다.
+ *
+ * <pre>{@code
+ * @Entity
+ * public class Review extends BaseEntity { ... }
+ * }</pre>
+ */
 @Getter
 @MappedSuperclass
 @NoArgsConstructor(access = AccessLevel.PROTECTED)

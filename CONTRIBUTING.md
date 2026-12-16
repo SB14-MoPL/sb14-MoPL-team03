@@ -1,5 +1,7 @@
 # 협업 규칙 (MoPL)
 
+처음이라면 [온보딩 가이드](./docs/ONBOARDING.md)부터 읽으세요.
+
 ## 브랜치 전략
 
 | 브랜치 | 용도 | 병합 대상 | 머지 방식 |
@@ -25,9 +27,11 @@
 
 | hook | 시점 | 동작 |
 |---|---|---|
-| `pre-commit` | 커밋 전 | Java 파일 변경 시 `spotlessCheck` 검사 (위반 시 `./gradlew spotlessApply`) |
+| `pre-commit` | 커밋 전 | 스테이징된 Java 파일 자동 포맷 (`spotlessApply`) |
 | `commit-msg` | 커밋 시 | `<type>: <요약>` 형식 검사 (`#이슈번호` 누락 시 경고 출력) |
-| `pre-push` | push 전 | `spotlessCheck` + 메인/테스트 컴파일 빠른 검사 (전체 테스트·커버리지 리포트는 PR CI에서 실행) |
+| `pre-push` | push 전 | 포맷·컴파일 검사 실패 시 push 중단. Docker 불필요 (전체 테스트는 PR CI에서 실행) |
+
+급할 때만 `git push --no-verify`로 건너뛸 수 있습니다. 이 경우에도 PR CI는 그대로 검사합니다.
 
 ## 커밋 컨벤션
 
@@ -37,7 +41,29 @@
 <본문: 무엇을, 왜>
 ```
 
-- `type`: `feat` | `fix` | `refactor` | `test` | `docs` | `chore` | `style` | `infra`
+| type | 사용 |
+|---|---|
+| `feat` | 기능 추가 |
+| `fix` | 버그 수정 |
+| `refactor` | 동작 변경 없는 구조 개선 |
+| `test` | 테스트 추가·수정 |
+| `docs` | 문서 |
+| `chore` | 빌드·설정·의존성 |
+| `style` | 포맷 변경 (코드 동작 변경 없음) |
+| `infra` | CI/CD·배포 |
+
+TDD 커밋 예시:
+
+```text
+test: 회원가입 이메일 중복 실패 테스트 추가 #12      ← Red
+feat: 회원가입 이메일 중복 검사 구현 #12            ← Green
+refactor: 회원가입 검증 로직 메서드 분리 #12        ← Refactor
+```
+
+## 이슈 규칙
+
+- 제목 형식: `[Feat] 회원가입`, `[Fix] ...`, `[Chore] ...`
+- 라벨: 유형(`feat` `fix` `refactor` `test` `docs` `chore` `style` `infra` `adr`) + 도메인(`domain:*`)
 
 ## 패키지 구조 & 모듈 경계
 
@@ -71,4 +97,31 @@ cp .env.example .env
 ```
 
 - 로컬에서 `compose.yaml` 대신 외부 DB·Redis(`.env`)를 쓰려면 `--spring.docker.compose.enabled=false` 옵션으로 실행합니다.
-- 프론트엔드(`project-mopl-fe-1.0.5-release.zip`) 정적 리소스는 `src/main/resources/static/`에 배치해 백엔드와 함께 서빙합니다.
+- 프론트엔드 1.0.5 빌드본이 `src/main/resources/static/`에 들어 있어 앱을 켜면 http://localhost:8080 에서 바로 열립니다. 새 버전이 나오면 이 폴더 내용을 통째로 교체합니다.
+
+## 새 기능 체크리스트
+
+PR을 올리기 전에 확인합니다.
+
+- [ ] 요청·응답 DTO 이름과 필드가 [Swagger 명세](https://project.sb.sprint.learn.codeit.kr/sb/mopl/api/swagger-ui.html)와 같다
+- [ ] 엔티티는 `BaseEntity` 또는 `BaseSoftDeleteEntity`를 상속한다
+- [ ] 목록 조회는 `CursorRequest`·`CursorPageResponse`를 사용했다
+- [ ] 다른 모듈은 `api` 패키지(공개 인터페이스·record·이벤트)로만 사용했다
+- [ ] 다른 엔티티는 연관관계 대신 ID로 참조했다
+- [ ] 논리 삭제 대상 조회에서 `deletedAt is null` 조건을 걸었다
+- [ ] 테스트를 Red → Green → Refactor 커밋으로 남겼다
+- [ ] `./gradlew build`가 로컬에서 통과한다
+- [ ] 첫 클래스를 만든 패키지의 `README.md`를 삭제했다
+
+## 코드 컨벤션
+
+- 변수·메서드: camelCase / 클래스: PascalCase / 상수: UPPER_SNAKE_CASE
+- 패키지: 소문자
+- API 응답은 Swagger 명세와 필드명·타입을 정확히 맞춥니다.
+- 민감 정보(API 키, DB 비밀번호)는 환경 변수로만 다루고 커밋하지 않습니다.
+
+## 팀 규칙
+
+- 30분 이상 막히면 팀원·멘토·주강사에게 공유합니다.
+- 디스코드 메시지를 확인하면 이모지로 표시합니다.
+- 코드 리뷰는 요청 후 24시간 안에 합니다.
