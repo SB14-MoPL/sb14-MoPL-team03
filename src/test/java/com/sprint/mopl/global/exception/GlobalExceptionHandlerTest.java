@@ -34,26 +34,26 @@ class GlobalExceptionHandlerTest {
     private final GlobalExceptionHandler handler = new GlobalExceptionHandler();
 
     @Test
-    @DisplayName("BusinessException은 ErrorCode 상태와 details를 ErrorResponse로 반환한다")
-    void handleBusinessException() {
-        BusinessException ex = new BusinessException(CommonErrorCode.RESOURCE_NOT_FOUND, Map.of("id", "abc"));
+    @DisplayName("MoplException은 ErrorCode 상태와 details를 ErrorResponse로 반환한다")
+    void handleMoplException() {
+        MoplException ex = new MoplException(CommonErrorCode.RESOURCE_NOT_FOUND, Map.of("id", "abc"));
 
-        ResponseEntity<ErrorResponse> response = handler.handleBusinessException(ex);
+        ResponseEntity<ErrorResponse> response = handler.handleMoplException(ex);
 
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
         assertThat(response.getBody()).isNotNull();
-        assertThat(response.getBody().exceptionName()).isEqualTo("BusinessException");
+        assertThat(response.getBody().exceptionName()).isEqualTo("MoplException");
         assertThat(response.getBody().message()).isEqualTo(CommonErrorCode.RESOURCE_NOT_FOUND.getMessage());
         assertThat(response.getBody().details()).containsEntry("id", "abc");
     }
 
     @Test
-    @DisplayName("5xx BusinessException은 cause를 포함해 500 응답을 반환한다")
-    void handleServerBusinessException() {
-        BusinessException ex =
-                new BusinessException(CommonErrorCode.INTERNAL_SERVER_ERROR, null, new IllegalStateException("boom"));
+    @DisplayName("5xx MoplException은 cause를 포함해 500 응답을 반환한다")
+    void handleServerMoplException() {
+        MoplException ex =
+                new MoplException(CommonErrorCode.INTERNAL_SERVER_ERROR, null, new IllegalStateException("boom"));
 
-        ResponseEntity<ErrorResponse> response = handler.handleBusinessException(ex);
+        ResponseEntity<ErrorResponse> response = handler.handleMoplException(ex);
 
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.INTERNAL_SERVER_ERROR);
         assertThat(response.getBody()).isNotNull();
@@ -62,9 +62,9 @@ class GlobalExceptionHandlerTest {
     }
 
     @Test
-    @DisplayName("단일 인자 BusinessException은 빈 details로 생성된다")
-    void businessExceptionWithoutDetails() {
-        BusinessException ex = new BusinessException(CommonErrorCode.UNAUTHORIZED);
+    @DisplayName("단일 인자 MoplException은 빈 details로 생성된다")
+    void moplExceptionWithoutDetails() {
+        MoplException ex = new MoplException(CommonErrorCode.UNAUTHORIZED);
         assertThat(ex.getErrorCode()).isEqualTo(CommonErrorCode.UNAUTHORIZED);
         assertThat(ex.getDetails()).isEmpty();
     }

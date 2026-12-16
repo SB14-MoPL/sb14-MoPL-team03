@@ -22,8 +22,8 @@ import org.springframework.web.method.annotation.MethodArgumentTypeMismatchExcep
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
-    @ExceptionHandler(BusinessException.class)
-    public ResponseEntity<ErrorResponse> handleBusinessException(BusinessException e) {
+    @ExceptionHandler(MoplException.class)
+    public ResponseEntity<ErrorResponse> handleMoplException(MoplException e) {
         ErrorCode errorCode = e.getErrorCode();
         var logEvent = log.atLevel(errorCode.getLevel());
         if (errorCode.getStatus().is5xxServerError()) {
