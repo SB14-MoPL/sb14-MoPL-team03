@@ -63,40 +63,29 @@ refactor: 회원가입 검증 로직 메서드 분리 #12        ← Refactor
 ## 이슈 규칙
 
 - 제목 형식: `[Feat] 회원가입`, `[Fix] ...`, `[Chore] ...`
-- 라벨: 유형(`feat` `fix` `refactor` `test` `docs` `chore` `style` `infra` `adr`) + 도메인(`domain:*`)
+- 라벨: 유형(`feat` `fix` `refactor` `test` `docs` `chore` `style` `infra` `adr`)
 
-## 패키지 구조 & 모듈 경계
+## 패키지 구조
 
 ```text
 com.sprint.mopl
-├── {module}/           user · auth · content · review · playlist · watch · follow · dm · notification
-│   ├── api/            다른 모듈에 공개하는 계약 (~Management, ~Summary, ~Event)
-│   ├── application/    유스케이스 서비스, 트랜잭션, 이벤트 핸들러, 외부 연동 포트
-│   ├── domain/         Entity, 값 객체, 도메인 규칙, Repository, ~ErrorCode
-│   └── adapter/
-│       ├── web/        Controller, ~Request / ~Response DTO
-│       └── infra/      QueryDSL 조회 구현, Redis, 외부 API 클라이언트
-└── global/             common · config · exception · web (도메인 로직 금지)
+└── global/             common · config · exception · metric · web (도메인 로직 금지)
 ```
 
-`ArchitectureTest`가 빌드 시 아래 규칙을 자동 검사합니다.
-- 다른 모듈은 `api` 패키지만 참조합니다.
-- `domain`은 `application`·`adapter`에 의존하지 않습니다.
-- `application`은 `adapter`에 의존하지 않습니다.
-- `adapter.web`은 `adapter.infra`에 직접 의존하지 않습니다.
-- `global`은 업무 모듈에 의존하지 않습니다.
-- 모듈 간 순환 의존 금지.
+- 도메인 패키지 구조는 이벤트 스토밍과 ERD를 확정한 뒤 정합니다.
+- `global`은 도메인 패키지에 의존하지 않습니다. (`ArchitectureTest`가 빌드 시 검사)
 
 ## 로컬 실행 & 프론트엔드 서빙
 
 ```bash
 cp .env.example .env
-./gradlew bootRun      # Docker Desktop 실행 필요 (MySQL 8.4 + Redis 7 자동 기동)
+./gradlew bootRun      # Docker Desktop 실행 필요 (MySQL 8.4 자동 기동)
 ./gradlew clean build                     # 포맷 + 테스트 + ArchUnit + JaCoCo 리포트
 ./gradlew clean build -PenforceCoverage   # (선택) 커버리지 80% 이상 강제 검증 포함
 ```
 
-- 로컬에서 `compose.yaml` 대신 외부 DB·Redis(`.env`)를 쓰려면 `--spring.docker.compose.enabled=false` 옵션으로 실행합니다.
+- 로컬에서 `compose.yaml` 대신 외부 DB(`.env`)를 쓰려면 `--spring.docker.compose.enabled=false` 옵션으로 실행합니다.
+- Redis는 기본 구성에 없습니다. 필요한 사람이 이슈로 제안하고, 합의되면 의존성·`compose.yaml`·접속 설정·테스트 컨테이너를 함께 추가합니다.
 - 프론트엔드 1.0.5 빌드본이 `src/main/resources/static/`에 들어 있어 앱을 켜면 http://localhost:8080 에서 바로 열립니다. 새 버전이 나오면 이 폴더 내용을 통째로 교체합니다.
 
 ## 새 기능 체크리스트
@@ -106,12 +95,9 @@ PR을 올리기 전에 확인합니다.
 - [ ] 요청·응답 DTO 이름과 필드가 [Swagger 명세](https://project.sb.sprint.learn.codeit.kr/sb/mopl/api/swagger-ui.html)와 같다
 - [ ] 엔티티는 `BaseEntity` 또는 `BaseSoftDeleteEntity`를 상속한다
 - [ ] 목록 조회는 `CursorRequest`·`CursorPageResponse`를 사용했다
-- [ ] 다른 모듈은 `api` 패키지(공개 인터페이스·record·이벤트)로만 사용했다
-- [ ] 다른 엔티티는 연관관계 대신 ID로 참조했다
 - [ ] 논리 삭제 대상 조회에서 `deletedAt is null` 조건을 걸었다
 - [ ] 테스트를 Red → Green → Refactor 커밋으로 남겼다
 - [ ] `./gradlew build`가 로컬에서 통과한다
-- [ ] 첫 클래스를 만든 패키지의 `README.md`를 삭제했다
 
 ## 코드 컨벤션
 

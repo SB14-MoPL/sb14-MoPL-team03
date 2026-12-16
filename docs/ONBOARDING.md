@@ -31,7 +31,7 @@ IntelliJ에서 `Open` → 폴더 선택 → **Gradle 프로젝트로 열기**. �
 **Docker Desktop을 먼저 켭니다.**
 
 - 앱 실행: IntelliJ 상단 실행 목록에서 **MoplApplication (local)** → ▶
-  - 처음 실행하면 MySQL·Redis 이미지를 받느라 1~2분 걸립니다.
+  - 처음 실행하면 MySQL 이미지를 받느라 1~2분 걸립니다.
   - 확인: http://localhost:8080/actuator/health → `{"status":"UP"}`
 - 전체 테스트: 실행 목록에서 **All Tests** → ▶ (테스트용 DB 컨테이너가 자동으로 뜹니다)
 
@@ -52,7 +52,6 @@ IntelliJ에서 `Open` → 폴더 선택 → **Gradle 프로젝트로 열기**. �
    git pull
    git checkout -b feature/#12-user-signup     # feature/#이슈번호-영문요약
    ```
-3. 만들 패키지의 `README.md`를 엽니다. 패키지에 둘 클래스의 종류와 규칙이 적혀 있습니다. 첫 클래스를 만들면 그 README는 삭제합니다.
 
 ## 5. 개발 순서 (TDD)
 
@@ -86,7 +85,7 @@ GitHub에서 **Compare & pull request** → base가 `dev`인지 확인 → 템�
 - 아직 작업 중이면 **Draft**로 엽니다.
 - PR을 열면 자동으로:
   - CI가 빌드·테스트를 돌리고 커버리지를 코멘트로 남깁니다. ❌가 뜨면 `Details`에서 원인을 확인합니다.
-  - 유형·도메인 라벨이 붙습니다.
+  - 유형 라벨이 붙습니다.
   - CodeRabbit이 리뷰 코멘트를 남깁니다.
 
 ## 7. 리뷰 반영과 머지
@@ -120,12 +119,12 @@ git push
 | 증상 | 해결 |
 |---|---|
 | `Cannot connect to the Docker daemon` | Docker Desktop을 켜고 다시 실행 |
-| 앱 실행 시 DB·Redis 연결 실패, health가 `DOWN` | 컨테이너 일부만 떠 있는 상태. `docker compose down` 후 다시 실행 |
-| 포트 3306·6379 사용 중 | 로컬에 설치된 MySQL·Redis나 다른 프로젝트의 컨테이너를 종료 (`docker ps`로 확인) |
+| 앱 실행 시 DB 연결 실패, health가 `DOWN` | MySQL 컨테이너가 정상적으로 뜨지 않은 상태. `docker compose down` 후 다시 실행 |
+| 포트 3306 사용 중 | 로컬에 설치된 MySQL이나 다른 프로젝트의 컨테이너를 종료 (`docker ps`로 확인) |
 | 커밋이 `커밋 메시지 형식이 맞지 않습니다`로 거부됨 | 첫 줄을 `feat: 요약 #이슈번호` 형식으로 |
 | CI에서 `spotlessCheck` 실패 | `./gradlew spotlessApply` 후 커밋 |
 | push가 `[pre-push] 포맷 또는 컴파일 오류`로 거부됨 | `./gradlew spotlessApply` 후 수정 커밋 |
-| CI에서 `ArchitectureTest` 실패 | 다른 모듈의 `api` 패키지가 아닌 클래스를 참조한 것. 메시지에 나온 클래스를 `api`로 옮기거나 공개 인터페이스를 사용 |
+| CI에서 `ArchitectureTest` 실패 | `global`에서 도메인 클래스를 참조한 것. 해당 코드를 도메인 패키지로 옮김 |
 | IntelliJ에서 클래스가 빨간색 | Gradle 탭 → 🔄 Reload All Gradle Projects |
 | Java 버전 오류 | Project SDK와 Gradle JVM을 25로 |
 

@@ -41,9 +41,8 @@ dependencies {
 	runtimeOnly "io.jsonwebtoken:jjwt-impl:${jjwtVersion}"
 	runtimeOnly "io.jsonwebtoken:jjwt-jackson:${jjwtVersion}"
 
-	// Persistence: MySQL(JPA) + Redis
+	// Persistence: MySQL(JPA)
 	implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
-	implementation 'org.springframework.boot:spring-boot-starter-data-redis'
 	runtimeOnly 'com.mysql:mysql-connector-j'
 
 	// QueryDSL (OpenFeign fork, Hibernate 7 / Jakarta 호환)
