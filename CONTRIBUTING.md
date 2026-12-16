@@ -10,7 +10,7 @@
 | `fix/#이슈번호-내용` | 버그 수정 | → `dev` | Merge commit |
 | `hotfix/#이슈번호-내용` | 배포 후 긴급 수정 | → `dev` 및 `main` | Merge commit |
 
-- `dev`·`main` 보호 규칙: PR 필수, CI `build`(테스트·ArchUnit·커버리지 80%) 통과 필수, **CodeRabbit 자동 리뷰 + 팀원 1인 이상 Approve** 필수.
+- `dev`·`main` 보호 규칙: PR 필수, CI `build`(포맷·테스트·ArchUnit) 통과 필수, **CodeRabbit 자동 리뷰 + 팀원 1인 이상 Approve** 필수.
 
 ## 작업 흐름
 
@@ -27,7 +27,7 @@
 |---|---|---|
 | `pre-commit` | 커밋 전 | Java 파일 변경 시 `spotlessCheck` 검사 (위반 시 `./gradlew spotlessApply`) |
 | `commit-msg` | 커밋 시 | `<type>: <요약>` 형식 검사 (`#이슈번호` 누락 시 경고 출력) |
-| `pre-push` | push 전 | `spotlessCheck` + 메인/테스트 컴파일 빠른 검사 (전체 테스트·80% 커버리지는 PR CI에서 검증) |
+| `pre-push` | push 전 | `spotlessCheck` + 메인/테스트 컴파일 빠른 검사 (전체 테스트·커버리지 리포트는 PR CI에서 실행) |
 
 ## 커밋 컨벤션
 
@@ -66,7 +66,8 @@ com.sprint.mopl
 ```bash
 cp .env.example .env
 ./gradlew bootRun      # Docker Desktop 실행 필요 (MySQL 8.4 + Redis 7 자동 기동)
-./gradlew clean build -PenforceCoverage   # 포맷 + 테스트 + ArchUnit + 커버리지 80% 검증
+./gradlew clean build                     # 포맷 + 테스트 + ArchUnit + JaCoCo 리포트
+./gradlew clean build -PenforceCoverage   # (선택) 커버리지 80% 이상 강제 검증 포함
 ```
 
 - 로컬에서 `compose.yaml` 대신 외부 DB·Redis(`.env`)를 쓰려면 `--spring.docker.compose.enabled=false` 옵션으로 실행합니다.

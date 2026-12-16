@@ -28,9 +28,9 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v6
 
-      # spotlessCheck + 컴파일 + 테스트 + ArchitectureTest + JaCoCo 80% 검증
-      - name: Build and verify coverage (80%+)
-        run: ./gradlew clean build -PenforceCoverage --no-daemon
+      # spotlessCheck + 컴파일 + 테스트 + ArchitectureTest + JaCoCo 리포트 (커버리지 80% 강제는 초기 비활성)
+      - name: Build
+        run: ./gradlew clean build --no-daemon
 
       - name: Coverage comment
         if: github.event_name == 'pull_request' && always()

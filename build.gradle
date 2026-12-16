@@ -146,7 +146,7 @@ jacocoTestReport {
 	}))
 }
 
-// 목표 커버리지 80% (라인 기준). CI에서 `-PenforceCoverage`로 강제한다.
+// 목표 커버리지 80% (라인 기준). 초기에는 리포트만 생성하고, 강제가 필요할 때 `-PenforceCoverage`를 붙여 실행한다.
 jacocoTestCoverageVerification {
 	dependsOn jacocoTestReport
 	classDirectories.setFrom(jacocoTestReport.classDirectories)

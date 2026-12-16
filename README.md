@@ -26,8 +26,8 @@ cp .env.example .env
 # 2. 로컬 실행 (Docker Desktop 실행 필요 — MySQL 8.4 + Redis 7 자동 기동)
 ./gradlew bootRun
 
-# 3. 전체 검증 (포맷 + 컴파일 + 테스트 + ArchUnit + 커버리지 80%)
-./gradlew clean build -PenforceCoverage
+# 3. 전체 검증 (포맷 + 컴파일 + 테스트 + ArchUnit + JaCoCo 리포트)
+./gradlew clean build
 ```
 
 > `gradlew` 실행을 위해 로컬에 JDK 17 이상이 필요하며, 컴파일·테스트용 JDK 25는 Gradle Toolchain(Foojay)이 최초 빌드 시 자동으로 내려받습니다.
